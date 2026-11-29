@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://shop.example.test/</loc>
+    <lastmod>2026-11-31</lastmod>
+    <priority>1.5</priority>
+  </url>
+  <url>
+    <loc>https://shop.example.test/about/</loc>
+    <changefreq>sometimes</changefreq>
+  </url>
+  <url>
+    <lastmod>2026-11-01</lastmod>
+    <loc>https://shop.example.test/blog/hello</loc>
+  </url>
+  <url>
+    <loc>/relative/page</loc>
+  </url>
+  <url>
+    <loc>https://other.example.test/page</loc>
+  </url>
+  <url>
+    <loc>https://shop.example.test/blog/hello</loc>
+  </url>
+</urlset>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://shop.example.test/</loc></url>
+  <url><loc>https://shop.example.test/about/</loc></url>
+  <url><loc>https://shop.example.test/blog/hello</loc></url>
+  <url><loc>https://shop.example.test/thanks</loc></url>
+  <url><loc>https://shop.example.test/pricing</loc></url>
+  <url><loc>https://shop.example.test/private/report</loc></url>
+  <url><loc>https://shop.example.test/old-page</loc></url>
+</urlset>

@@ -1,0 +1,6 @@
+{
+  "shots": [
+    {"output": "docs/broken.svg", "command": ["sitemap-check", "examples/broken.xml", "--site-url", "https://shop.example.test"], "expect_exit": 1, "cols": 190},
+    {"output": "docs/site.svg", "command": ["sitemap-check", "examples/site.xml", "--site-url", "https://shop.example.test", "--root", "examples/site", "--robots", "examples/robots.txt"], "expect_exit": 1, "cols": 190}
+  ]
+}
