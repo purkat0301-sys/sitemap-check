@@ -38,18 +38,20 @@ With `--root`, a sitemap index is followed: every child file it names is checked
 
 ## What it checks
 
-Rules come in three groups (`--groups schema,protocol,site`):
+Rules come in four groups (`--groups schema,protocol,site,extensions`):
 
 | Group | What | Rule codes |
 |---|---|---|
 | `schema` | What the sitemaps.org XML Schema enforces | `xml-not-wellformed`, `wrong-root`, `wrong-namespace`, `loc-missing`, `element-order`, `unexpected-element`, `unexpected-attribute`, `lastmod-invalid`, `priority-invalid`, `changefreq-invalid`, `loc-length`, `loc-not-uri` |
 | `protocol` | Limits and URL rules from the protocol text that the schema does not express | `too-many-urls` (50,000), `file-too-large` (50 MiB), `loc-not-absolute`, `loc-invalid-url`, `loc-other-host`, `duplicate-loc`, `mixed-schemes`, `loc-fragment`, `loc-double-escaped`, `loc-unescaped-char`, `lastmod-future` (with `--today`) |
 | `site` | Needs robots.txt or the built folder | `blocked-by-robots`, `loc-no-file`, `loc-noindex`, `loc-canonical-differs`, `file-not-in-sitemap` |
+| `extensions` | Google's image, video and news extensions, checked against Google's own XML Schemas; hreflang `xhtml:link` against Google's hreflang rules | `image-*`, `video-*`, `news-*` (`-missing`, `-order`, `-structure`, `-value`, `-attribute`), `image-too-many`, `extension-order`, `hreflang-code`, `hreflang-rel`, `hreflang-href`, `hreflang-missing`, `hreflang-duplicate`, `hreflang-no-self`, `hreflang-not-reciprocal` |
 
 Notes on how it behaves:
 
 - `lastmod` must be a date (`2026-11-20`) or a date-time **with seconds** (`2026-11-20T09:30:00+00:00`); `2026-11-20T09:30Z` is rejected by the schema.
-- Extension elements such as `xhtml:link` (hreflang), `image:image` and `news:news` are allowed and not checked.
+- Image, video and news extensions: child order, required children, repeats, value types (durations up to 28,800 s, ratings 0 to 5, yes/no, country and platform lists, language codes, genres) and attributes, as in Google's schemas. `image-too-many` (over 1,000 images per URL) comes from Google's help text, not the schema.
+- hreflang: `rel="alternate"`, a valid code (`en`, `en-GB`, `zh-Hant`, `es-419` or `x-default`), a full URL, a link to the page itself, and links returned by the pages they point to when those pages are in the same file. See [examples/extensions.xml](examples/extensions.xml).
 - robots.txt matching follows RFC 9309: the longest matching rule wins, `*` and `$` are supported, and a bot-specific group replaces the `*` group (`--agent`).
 - `--root` maps a URL to a file the way a static host does (`/about` to `about.html` or `about/index.html`) and never leaves the folder; use `--base-path /docs` when the site is served under a path.
 - XML is read with DOCTYPE and entities refused, so a hostile file cannot expand into memory.
@@ -72,12 +74,14 @@ Options: `--site-url`, `--robots`, `--agent`, `--root`, `--base-path`, `--today`
 - **16 real sitemaps** from public documentation sites: 100% agreement (1 invalid, 15 valid). The invalid one is a real site whose entries are out of the schema's child order.
 - **901 mechanical mutations** of those files (57 kinds of change, several of them harmless controls): 100% agreement.
 - **Random edits**: five batches of 3,000 to 10,000 edited sitemaps were used while fixing the rules and found real gaps (a missing URI-syntax rule; the schema's looser-than-expected `anyURI` check). The last batch, **10,000 documents run once after the final change, had 0 disagreements**. Batches used to find bugs are listed in the EVAL file.
-- 120 unit tests, on Python 3.10 to 3.13.
+- **Extensions** (new in 0.2.0): Google's published XSDs for image, video and news are the oracle. 10 real sitemaps that use them (news, blog and shop sites): 100% agreement (2 invalid, 8 valid). 10,000 generated documents (seed 31, run after the final change): 0 disagreements. The generator is ours, so it only reaches the cases we thought of; hreflang has no schema and is not measured.
+- 160 unit tests, on Python 3.10 to 3.13.
 
 ## Limits
 
-- Only the `schema` group is compared with an oracle. The `protocol` and `site` groups (limits, host and duplicate checks, robots.txt matching, folder mapping) follow the protocol text and RFC 9309 and are covered by unit tests only.
-- The schema's strict rule for extension elements rejects valid sitemaps, so the measurement removes extension elements before asking the oracle (see EVAL.md). This tool allows them without checking them; it does not validate hreflang, image, video or news data.
+- Only the `schema` and `extensions` (image, video, news) groups are compared with an oracle. The `protocol` and `site` groups (limits, host and duplicate checks, robots.txt matching, folder mapping) follow the protocol text and RFC 9309 and are covered by unit tests only.
+- The `schema` measurement removes extension elements before asking the sitemaps.org schema (see EVAL.md); the extensions are measured separately against Google's schemas. hreflang rules and `extension-order` are covered by unit tests only.
+- Google's help pages describe some extension tags as no longer used for search; the schemas still allow them, so this tool does too.
 - Offline only: it does not fetch the URLs, follow redirects, check status codes, or fetch robots.txt for you.
 - The `--root` mapping is a model of a static host. Servers with rewrite rules, trailing-slash redirects or a different index file name can differ.
 - `noindex` is detected in `<meta name="robots">` and `<meta name="googlebot">` in the page head only, not in `X-Robots-Tag` headers.

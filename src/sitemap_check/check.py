@@ -5,6 +5,7 @@ Rule groups:
   schema    what the sitemaps.org XSD (sitemap.xsd / siteindex.xsd) enforces
   protocol  limits and URL rules from the sitemaps.org protocol text that the XSD does not express
   site      checks that need robots.txt or the built site folder (see site.py)
+  extensions  Google's image, video and news extensions and hreflang links (see extensions.py)
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ import re
 from xml.parsers import expat
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
+
+from .extensions import check_reciprocal, check_url_extensions
 
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 MAX_URLS = 50_000
@@ -221,8 +224,15 @@ def check_bytes(raw: bytes, site_url: str | None = None, today: dt.date | None =
         text_check(el, where)
         got: dict[str, list[Node]] = {}
         order: list[str] = []
+        first_ext, ext_reported = None, False
         for ch in el:
             cns, cname = _local(ch.tag)
+            if cns not in (NS, "") and first_ext is None:
+                first_ext = ch
+            if (cns == NS or cns == "") and first_ext is not None and not ext_reported and kind == "urlset" and cname in children:
+                add("extension-order", "error", where, f"<{_local(first_ext.tag)[1]}> comes before <{cname}>; extension elements must follow the standard children",
+                    "extensions", ln(first_ext))
+                ext_reported = True
             if cns == NS or cns == "":
                 if cname in children:
                     got.setdefault(cname, []).append(ch)
@@ -267,8 +277,14 @@ def check_bytes(raw: bytes, site_url: str | None = None, today: dt.date | None =
             elif cname == "priority":
                 if not DECIMAL_RE.match(text) or not (0 <= float(text) <= 1):
                     add("priority-invalid", "error", f"{where}.priority", f"{text!r} is not a number between 0.0 and 1.0", line=ln(ch))
+        if kind == "urlset":
+            links = check_url_extensions(add, el, where, rec.get("loc"))
+            if links:
+                rec["hreflang"] = links
         sm.urls.append(rec)
 
+    if kind == "urlset":
+        check_reciprocal(add, sm.urls)
     _cross_checks(add, sm, kind, site_url)
     return issues, sm
 

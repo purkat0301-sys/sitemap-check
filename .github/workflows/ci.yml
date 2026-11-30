@@ -25,4 +25,5 @@ jobs:
         run: |
           sitemap-check examples/good.xml
           if sitemap-check examples/broken.xml --site-url https://shop.example.test; then echo 'expected a failure'; exit 1; fi
+          if sitemap-check examples/extensions.xml --site-url https://shop.example.test; then echo 'expected a failure'; exit 1; fi
           if sitemap-check examples/site.xml --site-url https://shop.example.test --root examples/site --robots examples/robots.txt; then echo 'expected a failure'; exit 1; fi

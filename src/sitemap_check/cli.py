@@ -15,7 +15,7 @@ from .robots import parse as parse_robots
 from .site import check_robots, check_root, resolve, url_path
 
 COLORS = {"error": "31", "warning": "33", "info": "36"}
-GROUPS = ("schema", "protocol", "site")
+GROUPS = ("schema", "protocol", "site", "extensions")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -27,7 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", type=Path, metavar="DIR", help="built site folder: every <loc> must map to a file, listed pages must not be noindex, and pages missing from the sitemap are reported; index files are followed")
     p.add_argument("--base-path", default="", help="path the site is served under, for example /docs (default: taken from --site-url)")
     p.add_argument("--today", metavar="YYYY-MM-DD", help="date used for the lastmod-in-the-future check (default: not checked)")
-    p.add_argument("--groups", default=",".join(GROUPS), help="comma-separated rule groups: schema, protocol, site (default: all)")
+    p.add_argument("--groups", default=",".join(GROUPS), help="comma-separated rule groups: schema, protocol, site, extensions (default: all)")
     p.add_argument("--strict", action="store_true", help="exit 1 on warnings too")
     p.add_argument("--level", choices=list(LEVELS), default="warning", help="lowest level to show (default: warning)")
     p.add_argument("--ignore", default="", help="comma-separated rule codes to skip")

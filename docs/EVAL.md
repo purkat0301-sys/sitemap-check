@@ -7,7 +7,7 @@ Only the `schema` rule group is compared. The `protocol` and `site` groups (limi
 
 ## How the oracle is used, and two adjustments
 
-1. The schema demands a schema for every extension element, and nobody ships one for `xhtml:link` or `image:image`, so libxml2 rejects widely used, valid sitemaps. Before validating, the oracle step removes elements outside the sitemap namespace. The verdict is then about the sitemap-namespace content only. (The first run, without this step, showed 62.5% agreement on the real files for exactly this reason.)
+1. The schema demands a schema for every extension element. No schema exists for `xhtml:link`, and the sitemaps.org schema set does not include Google's image, video and news schemas, so libxml2 rejects widely used, valid sitemaps. Before validating, the oracle step removes elements outside the sitemap namespace. The verdict is then about the sitemap-namespace content only. (The first run, without this step, showed 62.5% agreement on the real files for exactly this reason.)
 2. libxml2's `xs:anyURI` check is much looser than RFC 3986: it accepts spaces, braces and pipes, and rejects a bad `%`-escape or a scheme-looking prefix that is not a scheme (a `<loc>` of `2026-11-29T10:00:00Z` fails). The tool matches that in the `schema` group (`loc-not-uri`) and reports spaces and unsafe characters as `protocol` findings instead.
 
 ## 1. Real sitemaps
@@ -116,3 +116,39 @@ verdict agreement: 100.00%   our precision vs oracle: 100.0%   recall vs oracle:
 ```
 
 Seeds 5 to 7 were used to find bugs, so the zero disagreements on them show the fixes worked, not that the tool is right. Seeds 8 and 11 were run after the last change to the rules. The random edits come from our own generator, so they only reach the cases we thought to generate; agreement on them is not a claim about every sitemap.
+
+## 4. Extensions: image, video and news (added 2026-11-30, version 0.2.0)
+
+`eval/run_eval_extensions.py`. The oracle is **Google's published XML Schemas** for the extensions (`sitemap-image/1.1`, `sitemap-video/1.1`, `sitemap-news/0.9`, downloaded from google.com on 2026-11-30; SHA-256 `ad08899b...`, `1c9efc3a...`, `550ff18e...` for image, video, news), validated with libxml2 through `lxml` 6.2.0. Each extension element that is a direct child of `<url>` is validated on its own against the schema for its namespace, which is what the sitemaps.org schema's `processContents="strict"` asks for. Only `image-*`, `video-*` and `news-*` errors are compared (`image-too-many` is excluded because the 1,000-image limit is Google help text, not schema). The schemas and the real files are not in this repository.
+
+### Real sitemaps
+
+13 sitemap files from news, blog and shop sites were downloaded; 10 contain image, video or news elements (3 only declare the namespaces).
+
+```
+documents: 10
+both say invalid: 2   both say valid: 8
+we say invalid, oracle valid (extra): 0   we say valid, oracle invalid (missed): 0
+verdict agreement: 100.00%   our precision vs oracle: 100.0%   recall vs oracle: 100.0%
+```
+
+The two invalid files: one news sitemap uses a `news:language` value with a region (`fa-af`), which the schema's pattern does not allow, and another puts `news:title` before `news:publication_date`. A large shop sitemap passes this comparison but gets `extension-order` errors: its `image:image` elements come before `<lastmod>`, which the sitemaps.org schema forbids (its `tUrl` sequence ends with the extension wildcard). That rule is not part of this measurement.
+
+### Generated documents
+
+One to three `<url>` entries, each with one or two image, video or news elements built valid and then given 0 to 3 random edits (new value from a pool of edge cases, delete, duplicate, move, add or remove attributes, unknown child, stray text, extra optional child).
+
+| Batch | Documents | Disagreements | What it was for |
+|---|---|---|---|
+| seeds 21, 22 (development) | 3,000 each | 0, 0 | first runs; no rule changes were needed |
+| **seed 31, run after the last change** | **10,000** | **0** | |
+
+```
+generated documents: 10000 (image, video and news elements with 0 to 3 random edits, seed 31)
+documents: 10000
+both say invalid: 7819   both say valid: 2181
+we say invalid, oracle valid (extra): 0   we say valid, oracle invalid (missed): 0
+verdict agreement: 100.00%   our precision vs oracle: 100.0%   recall vs oracle: 100.0%
+```
+
+The generator is ours, so it only reaches the cases we thought to generate, and most generated documents are invalid. hreflang (`xhtml:link`) has no schema, so its rules are covered by unit tests only.
