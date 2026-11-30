@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up example with deliberate mistakes in the image, video, news and hreflang extensions. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://shop.example.test/en/mug</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shop.example.test/en/mug"/>
+    <xhtml:link rel="alternate" hreflang="kk_KZ" href="https://shop.example.test/kk/mug"/>
+    <image:image>
+      <image:title>Black mug</image:title>
+      <image:loc>https://shop.example.test/img/mug.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://shop.example.test/kk/mug</loc>
+    <xhtml:link rel="alternate" hreflang="kk-KZ" href="https://shop.example.test/kk/mug"/>
+  </url>
+  <url>
+    <loc>https://shop.example.test/videos/care</loc>
+    <video:video>
+      <video:thumbnail_loc>https://shop.example.test/img/care.jpg</video:thumbnail_loc>
+      <video:title>How to care for a mug</video:title>
+      <video:description>Washing and storage tips.</video:description>
+      <video:content_loc>https://shop.example.test/video/care.mp4</video:content_loc>
+      <video:duration>45000</video:duration>
+      <video:family_friendly>true</video:family_friendly>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://shop.example.test/news/new-colours</loc>
+    <news:news>
+      <news:publication>
+        <news:name>Example Shop Journal</news:name>
+        <news:language>EN</news:language>
+      </news:publication>
+      <news:publication_date>2026-11-29T10:00Z</news:publication_date>
+      <news:title>New mug colours</news:title>
+    </news:news>
+  </url>
+</urlset>
